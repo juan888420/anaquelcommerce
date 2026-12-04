@@ -1,13 +1,13 @@
-# Roadmap de Anaquel
+# Roadmap de AnaquelCommerce
 
 Cada fase sigue el ciclo: entender, implementar, probar, integrar, documentar.
 Una fase termina cuando se cumple su "Listo cuando", no cuando compila.
 
 ## Fase 0: Cimientos
-- Carpetas `frontend/`, `backend/`, `infra/`, `docs/`.
-- `docker-compose` con PostgreSQL.
-- Spring Boot con `/health` que consulta la BD; Angular base con Material.
-- Perfiles de Spring, variables de entorno, CORS, manejo central de errores.
+- [x] Carpetas `frontend/`, `backend/`, `infra/`, `docs/`.
+- [x] `docker-compose` con PostgreSQL.
+- [x] Spring Boot con `/health` que consulta la BD; Angular base con Material.
+- [x] Perfiles de Spring, variables de entorno, CORS, manejo central de errores.
 - **Listo cuando:** Angular llama al backend y muestra datos que vienen de PostgreSQL.
 
 ## Fase 1: Catálogo
