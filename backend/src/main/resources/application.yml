@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: anaquelcommerce-backend
+  config:
+    # Root .env is the single source of local config, whether started from backend/ or the repo root.
+    # Real environment variables take precedence over these files.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Fail fast when the database is down instead of the 30s default.
+      connection-timeout: 3000
+      data-source-properties:
+        ApplicationName: anaquelcommerce-backend
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
