@@ -4,7 +4,7 @@ Plataforma e-commerce: tienda para clientes y panel de administración.
 
 **Stack:** Angular 22 + Angular Material, Java 21 + Spring Boot 4, PostgreSQL 17, Docker. Kafka y Azure llegan en fases posteriores.
 
-**Estado:** Fase 0 (Cimientos). Ver [docs/roadmap.md](docs/roadmap.md).
+**Estado:** Fase 0 completada; Fase 1 (Catálogo) en curso. Ver [docs/roadmap.md](docs/roadmap.md).
 
 ## Requisitos
 

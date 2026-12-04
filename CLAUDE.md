@@ -32,4 +32,4 @@ Docker. Kafka y Azure llegan en fases posteriores.
   tests `npx ng test --watch=false`
 
 ## Fase actual
-Fase 0: Cimientos
+Fase 1: Catálogo
