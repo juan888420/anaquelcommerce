@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw verify *)",
+      "Bash(./mvnw.cmd verify *)",
+      "Bash(npx ng test *)",
+      "Bash(npm run build)",
+      "Bash(npx prettier --check *)",
+      "Bash(docker compose --env-file .env -f infra/docker-compose.yml up -d)",
+      "Bash(docker compose --env-file .env -f infra/docker-compose.yml ps *)",
+      "Bash(docker compose --env-file .env -f infra/docker-compose.yml logs *)"
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm uninstall *)",
+      "Bash(npx ng add *)",
+      "Bash(docker compose * down *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Edit(.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-edit-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
