@@ -1,7 +1,6 @@
 # Roadmap de AnaquelCommerce
 
-Cada fase sigue el ciclo: entender, implementar, probar, integrar, documentar.
-Una fase termina cuando se cumple su "Listo cuando", no cuando compila.
+Ciclo de trabajo y Definition of Done de cada fase: [development-workflow.md](development-workflow.md).
 
 ## Fase 0: Cimientos
 - [x] Carpetas `frontend/`, `backend/`, `infra/`, `docs/`.
