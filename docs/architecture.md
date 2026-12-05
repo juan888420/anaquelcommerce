@@ -25,7 +25,6 @@ Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modul
 - **Código transversal** en `com.anaquelcommerce.shared`: `shared.config` (CORS) y `shared.error` (errores).
 - **Capas dentro de cada módulo:** controller (HTTP) → service (lógica de negocio) → repository (acceso a datos).
 - **Límite entre módulos:** un módulo no usa el repositorio de otro; si necesita algo, llama a su servicio.
-- **DTOs** como `record` (p. ej. `HealthResponse`, `DatabaseInfo`).
 - **Persistencia:** hoy `JdbcTemplate` (módulo `health`). La Fase 1 introduce JPA/Hibernate y migraciones Flyway.
 
 ### Módulos y API
@@ -37,8 +36,8 @@ Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modul
 ### Errores
 
 Todas las respuestas de error son `ProblemDetail` (RFC 9457) generadas en
-`shared.error.GlobalExceptionHandler`. Los servicios no capturan excepciones para
-convertirlas en HTTP; la causa se registra en el log y nunca se devuelve al cliente.
+`shared.error.GlobalExceptionHandler`. La causa se registra en el log y nunca se
+devuelve al cliente.
 Detalle y mapeos: [ADR 0003](adr/0003-formato-de-errores.md).
 
 ### Configuración
@@ -60,14 +59,13 @@ Comandos: [README](../README.md#tests).
 
 ## Frontend
 
-- **Standalone y zoneless** (valores por defecto de Angular 22); estado de componente con signals.
+- **Standalone y zoneless** (valores por defecto de Angular 22).
 - **Una carpeta por feature** en `src/app/features/<feature>/`. Hoy: `health`.
 - **Transversal** en `src/app/core/` (p. ej. `problem-detail.ts`, el tipo de error del backend).
 - **Nombres de Angular 22:** `health-page.ts` exporta `HealthPage`, sin sufijo `.component`.
   Cada feature agrupa page (`*-page.ts/.html/.scss`), servicio (`*.service.ts`) y modelo (`*.model.ts`).
-- **HTTP:** los servicios usan `HttpClient` contra `environment.apiUrl`; las rutas se registran en `app.routes.ts`.
-- **Tests:** Vitest (`*.spec.ts`).
-- **Formato:** Prettier (`frontend/.prettierrc`).
+- **Rutas** en `app.routes.ts`; **URL del backend** en `src/environments/`.
+- **Tests:** Vitest. **Formato:** Prettier.
 
 ## Infraestructura local
 
