@@ -21,17 +21,20 @@ Versiones exactas y cambios de Spring Boot 4 respecto a 3.x: [ADR 0004](adr/0004
 
 Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modular.md)).
 
-- **Módulo = paquete de primer nivel** bajo `com.anaquelcommerce` (hoy: `health`).
+- **Módulo = paquete de primer nivel** bajo `com.anaquelcommerce` (hoy: `health`, `catalog`).
 - **Código transversal** en `com.anaquelcommerce.shared`: `shared.config` (CORS) y `shared.error` (errores).
 - **Capas dentro de cada módulo:** controller (HTTP) → service (lógica de negocio) → repository (acceso a datos).
 - **Límite entre módulos:** un módulo no usa el repositorio de otro; si necesita algo, llama a su servicio.
-- **Persistencia:** hoy `JdbcTemplate` (módulo `health`). La Fase 1 introduce JPA/Hibernate y migraciones Flyway.
+- **Persistencia:** JPA/Hibernate con repositorios de Spring Data JPA (`catalog`); `JdbcTemplate` en `health`.
+  El esquema solo cambia con migraciones Flyway en `backend/src/main/resources/db/migration/`; Hibernate
+  lo valida al arrancar (`ddl-auto=validate`) y `open-in-view` está desactivado ([ADR 0006](adr/0006-persistencia-jpa-flyway.md)).
 
 ### Módulos y API
 
 | Módulo | Endpoint | Descripción |
 |---|---|---|
 | `health` | `GET /health` | Consulta PostgreSQL y devuelve nombre de la BD, versión, hora del servidor y hora de arranque de PostgreSQL. `503` si la BD no responde. |
+| `catalog` | (sin endpoints aún) | Entidades `Category` y `Product` (tablas `category` y `product`) y sus repositorios. |
 
 ### Errores
 
