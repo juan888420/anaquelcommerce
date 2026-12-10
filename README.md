@@ -4,7 +4,7 @@ Plataforma e-commerce: tienda para clientes y panel de administración.
 
 **Stack:** Angular 22 + Angular Material, Java 21 + Spring Boot 4, PostgreSQL 17, Docker. Kafka y Azure llegan en fases posteriores.
 
-**Estado:** Fase 0 completada; Fase 1 (Catálogo) en curso. Ver [docs/roadmap.md](docs/roadmap.md).
+**Estado y fases:** [docs/roadmap.md](docs/roadmap.md) · **Arquitectura:** [docs/architecture.md](docs/architecture.md) · **Cómo se trabaja:** [docs/development-workflow.md](docs/development-workflow.md)
 
 ## Requisitos
 
@@ -47,15 +47,6 @@ Para parar PostgreSQL: `docker compose --env-file .env -f infra/docker-compose.y
 
 Detalles en [ADR 0002](docs/adr/0002-configuracion-y-perfiles.md).
 
-## Estructura
-
-```
-backend/    Spring Boot (monolito modular: un paquete por módulo bajo com.anaquelcommerce)
-frontend/   Angular + Material (src/app/features/<feature>/)
-infra/      docker-compose.yml (PostgreSQL)
-docs/       roadmap y ADRs (docs/adr/)
-```
-
 ## Tests
 
 ```bash
@@ -65,15 +56,8 @@ cd backend
 
 cd frontend
 npx ng test --watch=false     # Vitest
+npm run build                 # build de producción (dist/)
 ```
-
-## API
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| `GET` | `/health` | Consulta PostgreSQL y devuelve nombre de la BD, versión, hora del servidor y hora de arranque de PostgreSQL. `503` si la BD no responde. |
-
-Los errores siguen el formato ProblemDetail (RFC 9457): ver [ADR 0003](docs/adr/0003-formato-de-errores.md).
 
 ## Verificar la Fase 0
 
