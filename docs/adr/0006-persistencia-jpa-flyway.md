@@ -1,6 +1,6 @@
 # ADR 0006: Persistencia con JPA y migraciones Flyway
 
-**Estado:** Propuesto · **Fecha:** 2026-12-04
+**Estado:** Aceptado · **Fecha:** 2026-12-10
 
 > El número 0005 está reservado para el ADR del agent harness.
 
@@ -26,7 +26,7 @@ La Fase 1 introduce el catálogo (`Product`, `Category`), el primer dominio con 
 ## Consecuencias
 
 - El esquema queda versionado y es idéntico en cualquier entorno; Flyway registra lo aplicado en `flyway_schema_history`.
-- Cada arranque y cada test de integración verifica que entidades y tablas coinciden.
+- Cada arranque y cada test de integración verifica que entidades y tablas coinciden, pero solo en parte: `validate` comprueba que existan las tablas y columnas mapeadas y que sus tipos sean compatibles, y que existan las secuencias mapeadas con el mismo incremento (hoy no hay ninguna: las claves son `IDENTITY`). No comprueba `NOT NULL`, longitud, precisión, escala, claves foráneas ni restricciones `CHECK`, ni tampoco `UNIQUE` ni índices salvo que se activen `hibernate.tooling.schema.unique_key_validation` e `index_validation` (desactivadas por defecto; no las usamos). Esas restricciones las hace cumplir PostgreSQL mediante el esquema, y en este proyecto ese esquema lo establecen las migraciones de Flyway. Los atributos `nullable`, `length` y `unique` de `@Column` no hacen que `validate` compruebe esas restricciones: como Hibernate no genera el DDL, solo documentan (fuente: código de Hibernate 7.4.15, `AbstractSchemaValidator`, `ColumnDefinitions` y `ConstraintValidationType`, consultado el 2026-12-10).
 - Con `open-in-view` desactivado, los servicios deben devolver DTOs con todo lo que necesita la respuesta, cargado dentro de la transacción.
 - Hay que vigilar las consultas que genera Hibernate (N+1) al listar entidades con relaciones.
 - Corregir una migración ya commiteada exige una migración nueva; nunca editar la existente.
