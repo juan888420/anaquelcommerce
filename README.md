@@ -43,7 +43,8 @@ Para parar PostgreSQL: `docker compose --env-file .env -f infra/docker-compose.y
 - Toda la configuración local vive en `.env` (git-ignored). Docker Compose la lee con `--env-file`, y Spring Boot la importa automáticamente al arrancar desde `backend/` o desde la raíz.
 - Las variables de entorno del sistema tienen prioridad sobre `.env`.
 - Si falta `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` o `CORS_ALLOWED_ORIGINS`, el backend no arranca e indica cuál falta.
-- Perfil de Spring por defecto: `dev`.
+- Perfil de Spring por defecto: `dev`. Con él, el backend carga un catálogo de ejemplo al arrancar
+  (`backend/src/main/resources/db/seed/`). Para volver a los datos originales, borra el volumen (`down -v`) y arranca de nuevo.
 
 Detalles en [ADR 0002](docs/adr/0002-configuracion-y-perfiles.md).
 

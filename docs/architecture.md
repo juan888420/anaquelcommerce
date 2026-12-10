@@ -28,6 +28,9 @@ Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modul
 - **Persistencia:** JPA/Hibernate con repositorios de Spring Data JPA (`catalog`); `JdbcTemplate` en `health`.
   El esquema solo cambia con migraciones Flyway en `backend/src/main/resources/db/migration/`; Hibernate
   lo valida al arrancar (`ddl-auto=validate`) y `open-in-view` está desactivado ([ADR 0006](adr/0006-persistencia-jpa-flyway.md)).
+- **Datos de ejemplo:** la migración repetible `db/seed/R__seed_catalog.sql` (5 categorías, 30 productos) solo
+  está en las ubicaciones de Flyway del perfil `dev` (`application-dev.yml`). Es idempotente: se reaplica al
+  cambiar y actualiza por `slug` en vez de duplicar. Quitar una fila del archivo no la borra de la BD.
 
 ### Módulos y API
 

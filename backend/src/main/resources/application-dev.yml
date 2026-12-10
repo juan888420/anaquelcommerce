@@ -1,3 +1,8 @@
+spring:
+  flyway:
+    # Sample catalog data (db/seed) is dev-only; other profiles load just the schema migrations.
+    locations: classpath:db/migration,classpath:db/seed
+
 logging:
   level:
     com.anaquelcommerce: DEBUG
