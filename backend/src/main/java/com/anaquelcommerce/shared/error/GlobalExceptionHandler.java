@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.anaquelcommerce.catalog.ProductNotFoundException;
+
 /**
  * Maps every error to an RFC 9457 ProblemDetail. Standard Spring MVC errors (404, 405, 400...)
  * are handled by the base class; internal details are logged, never returned.
@@ -17,6 +19,14 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+	// Expected client error, not a failure: nothing to log. The slug in the detail is safe to echo.
+	@ExceptionHandler(ProductNotFoundException.class)
+	public ProblemDetail handleProductNotFound(ProductNotFoundException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+		problem.setTitle("Product not found");
+		return problem;
+	}
 
 	@ExceptionHandler(DataAccessException.class)
 	public ProblemDetail handleDataAccess(DataAccessException ex) {

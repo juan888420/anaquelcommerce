@@ -6,3 +6,5 @@ spring:
 logging:
   level:
     com.anaquelcommerce: DEBUG
+    # Every SQL statement Hibernate sends, to see joins and N+1 while developing. Dev only.
+    org.hibernate.SQL: DEBUG

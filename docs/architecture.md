@@ -22,7 +22,8 @@ Versiones exactas y cambios de Spring Boot 4 respecto a 3.x: [ADR 0004](adr/0004
 Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modular.md)).
 
 - **Módulo = paquete de primer nivel** bajo `com.anaquelcommerce` (hoy: `health`, `catalog`).
-- **Código transversal** en `com.anaquelcommerce.shared`: `shared.config` (CORS) y `shared.error` (errores).
+- **Código transversal** en `com.anaquelcommerce.shared`: `shared.config` (CORS), `shared.error` (errores) y
+  `shared.web` (`PageResponse`, el formato JSON común de los listados paginados).
 - **Capas dentro de cada módulo:** controller (HTTP) → service (lógica de negocio) → repository (acceso a datos).
 - **Límite entre módulos:** un módulo no usa el repositorio de otro; si necesita algo, llama a su servicio.
 - **Persistencia:** JPA/Hibernate con repositorios de Spring Data JPA (`catalog`); `JdbcTemplate` en `health`.
@@ -37,7 +38,16 @@ Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modul
 | Módulo | Endpoint | Descripción |
 |---|---|---|
 | `health` | `GET /health` | Consulta PostgreSQL y devuelve nombre de la BD, versión, hora del servidor y hora de arranque de PostgreSQL. `503` si la BD no responde. |
-| `catalog` | (sin endpoints aún) | Entidades `Category` y `Product` (tablas `category` y `product`) y sus repositorios. |
+| `catalog` | `GET /api/products` | Lista paginada de productos (sin `description`), ordenada por nombre e id. Parámetros: `page` (desde 0, por defecto 0), `size` (1-50, por defecto 12), `q` (texto en nombre o descripción, máx. 100) y `category` (slug). Parámetro inválido: `400`. Sin resultados: `200` con `content: []`. |
+| `catalog` | `GET /api/products/{slug}` | Detalle de un producto con su categoría. `404` si el slug no existe. |
+| `catalog` | `GET /api/categories` | Todas las categorías ordenadas por nombre, sin paginar. |
+
+Convenciones comunes de la API (prefijo `/api`, paginación, validación, orden, 200 frente a 404):
+[ADR 0007](adr/0007-convenciones-de-la-api-rest.md).
+
+`CatalogService` es la entrada al módulo `catalog`: devuelve DTOs construidos dentro de una transacción de solo
+lectura. Los filtros opcionales son Specifications de Spring Data (`ProductSpecifications`), y las consultas de
+productos cargan la categoría con `@EntityGraph`: una página son 2 sentencias SQL (datos y recuento).
 
 ### Errores
 
@@ -45,6 +55,9 @@ Todas las respuestas de error son `ProblemDetail` (RFC 9457) generadas en
 `shared.error.GlobalExceptionHandler`. La causa se registra en el log y nunca se
 devuelve al cliente.
 Detalle y mapeos: [ADR 0003](adr/0003-formato-de-errores.md).
+
+Excepciones de dominio con handler propio: `ProductNotFoundException` → `404`. Los parámetros de consulta
+inválidos (Bean Validation o tipo incorrecto) los convierte en `400` la clase base `ResponseEntityExceptionHandler`.
 
 ### Configuración
 
@@ -62,6 +75,19 @@ Detalle: [ADR 0002](adr/0002-configuracion-y-perfiles.md).
 | Integración | `*IT` | Failsafe (perfil `integration`) | PostgreSQL levantado |
 
 Comandos: [README](../README.md#tests).
+
+### Limitaciones conocidas
+
+Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente:
+
+- **Búsqueda sin ignorar acentos:** `q=introduccion` no encuentra "Introducción". Requiere la extensión
+  `unaccent` de PostgreSQL y una migración ([ADR 0007](adr/0007-convenciones-de-la-api-rest.md)).
+- **`DataAccessException` siempre es `503`:** el handler trata cualquier excepción de acceso a datos como "base de
+  datos no disponible", incluidas las que vienen de un error de programación (p. ej.
+  `InvalidDataAccessApiUsageException`), que deberían ser `500`.
+- **`shared.error` importa `catalog.ProductNotFoundException`:** el código transversal depende de un módulo.
+  Cuando haya más excepciones de "no encontrado" (Fase 3), conviene una base común en `shared` que invierta
+  esa dependencia.
 
 ## Frontend
 
