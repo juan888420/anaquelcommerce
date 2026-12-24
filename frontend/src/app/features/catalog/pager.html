@@ -1,0 +1,15 @@
+<nav class="pager" aria-label="Paginación">
+  <span class="range" role="status">{{ range() }}</span>
+  <button
+    mat-button
+    type="button"
+    disabledInteractive
+    [disabled]="!hasPrevious()"
+    (click)="previous()"
+  >
+    Anterior
+  </button>
+  <button mat-button type="button" disabledInteractive [disabled]="!hasNext()" (click)="next()">
+    Siguiente
+  </button>
+</nav>

@@ -22,8 +22,10 @@ Estructura de carpetas y nombres de archivo: `docs/architecture.md`. Aquí solo 
 
 - Servicios con `@Injectable({ providedIn: 'root' })` que devuelven `Observable`.
 - URL base desde `environment.apiUrl`; nunca URLs del backend escritas a mano.
-- Errores: `status === 0` significa backend inalcanzable; si no, el cuerpo es un `ProblemDetail`
-  (`core/problem-detail.ts`) y se muestra su `detail`.
+- Errores: el texto para el usuario sale de `httpErrorMessage` (`core/http-error-message.ts`).
+  `status === 0` significa backend inalcanzable; un 5xx muestra un texto fijo en español; en un 4xx se
+  muestra el `detail` del `ProblemDetail` (`core/problem-detail.ts`). Excepción: `health` muestra
+  siempre el `detail`, porque es una página de diagnóstico.
 - Modelos de respuesta como `interface` en `<feature>.model.ts`, reflejando el JSON del backend.
 
 ## Texto y formato

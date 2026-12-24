@@ -34,7 +34,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm start
 ```
 
-Abre http://localhost:4200: verás el estado del sistema con los datos de PostgreSQL.
+Abre http://localhost:4200: verás el catálogo de productos. El estado del sistema está en http://localhost:4200/health.
 
 Para parar PostgreSQL: `docker compose --env-file .env -f infra/docker-compose.yml down` (añade `-v` para borrar también los datos).
 
@@ -62,7 +62,7 @@ npm run build                 # build de producción (dist/)
 
 ## Verificar la Fase 0
 
-Comprueba que los datos que muestra Angular vienen realmente de PostgreSQL:
+Comprueba en http://localhost:4200/health que los datos que muestra Angular vienen realmente de PostgreSQL:
 
 1. Los valores de la página coinciden con los de la BD:
    ```bash

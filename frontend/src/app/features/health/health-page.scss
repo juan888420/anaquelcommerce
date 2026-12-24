@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  min-height: calc(100vh - 65px); // Below the 64px toolbar and its border.
   padding: 16px;
 }
 

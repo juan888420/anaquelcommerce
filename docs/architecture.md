@@ -85,6 +85,11 @@ Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente
 - **`DataAccessException` siempre es `503`:** el handler trata cualquier excepción de acceso a datos como "base de
   datos no disponible", incluidas las que vienen de un error de programación (p. ej.
   `InvalidDataAccessApiUsageException`), que deberían ser `500`.
+- **BD caída en `catalog`: `500` en vez de `503`:** `@Transactional` pide la conexión antes de ejecutar la consulta
+  y falla con `CannotCreateTransactionException`, que no es una `DataAccessException`. El handler la trata como
+  error inesperado. `health` no usa transacción y sí responde `503`.
+- **Slug con `/` codificada:** Tomcat rechaza `%2F` en la ruta con un `400` propio, sin `ProblemDetail` ni cabeceras
+  CORS. El navegador bloquea la respuesta y el frontend muestra "No se puede contactar con el servidor.".
 - **`shared.error` importa `catalog.ProductNotFoundException`:** el código transversal depende de un módulo.
   Cuando haya más excepciones de "no encontrado" (Fase 3), conviene una base común en `shared` que invierta
   esa dependencia.
@@ -92,12 +97,27 @@ Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente
 ## Frontend
 
 - **Standalone y zoneless** (valores por defecto de Angular 22).
-- **Una carpeta por feature** en `src/app/features/<feature>/`. Hoy: `health`.
-- **Transversal** en `src/app/core/` (p. ej. `problem-detail.ts`, el tipo de error del backend).
+- **Una carpeta por feature** en `src/app/features/<feature>/`. Hoy: `catalog` y `health`.
+- **Transversal** en `src/app/core/`: tipos comunes de la API (`ProblemDetail`, `PageResponse`), `httpErrorMessage`
+  (error HTTP → texto para el usuario) y `PricePipe` (pesos colombianos sin decimales).
+- **Barra superior** en `App`, común a todas las páginas, con enlace al catálogo.
 - **Nombres de Angular 22:** `health-page.ts` exporta `HealthPage`, sin sufijo `.component`.
   Cada feature agrupa page (`*-page.ts/.html/.scss`), servicio (`*.service.ts`) y modelo (`*.model.ts`).
-- **Rutas** en `app.routes.ts`; **URL del backend** en `src/environments/`.
-- **Tests:** Vitest. **Formato:** Prettier.
+- **Rutas** en `app.routes.ts` (tabla de abajo); **URL del backend** en `src/environments/`.
+- **Locale:** `es-CO` para toda la aplicación (`app.config.ts`).
+- **Tests:** Vitest, con HTTP simulado (no necesitan el backend). **Formato:** Prettier.
+
+| Ruta | Página | Datos |
+|---|---|---|
+| `/products?page=N` | `ProductListPage` | `GET /api/products`, 12 por página. `N` empieza en 1; un valor inválido equivale a 1. |
+| `/products/:slug` | `ProductDetailPage` | `GET /api/products/{slug}` |
+| `/health` | `HealthPage` | `GET /health` |
+| `/` y cualquier otra | Redirige a `/products` | |
+
+**Flujo de datos del catálogo:** URL → `input()` de la página (lo enlaza el router) → `rxResource` → `CatalogService` →
+plantilla. Al cambiar la URL se cancela la petición pendiente y se lanza la nueva. `Pager` no conoce la URL: emite el
+índice pedido y la página navega. Cada página pinta sus estados: cargando, error, vacío (listado) o inexistente
+(detalle), y datos. Motivos y alternativas: [ADR 0008](adr/0008-carga-de-datos-y-navegacion-en-el-frontend.md).
 
 ## Infraestructura local
 
