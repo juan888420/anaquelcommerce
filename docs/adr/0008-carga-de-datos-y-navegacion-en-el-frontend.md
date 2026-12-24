@@ -1,6 +1,6 @@
 # ADR 0008: Carga de datos y navegación en el frontend
 
-**Estado:** Propuesto · **Fecha:** 2026-12-23
+**Estado:** Aceptado · **Fecha:** 2026-12-23
 
 ## Contexto
 
