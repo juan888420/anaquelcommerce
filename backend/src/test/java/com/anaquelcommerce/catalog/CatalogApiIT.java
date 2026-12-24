@@ -50,7 +50,7 @@ class CatalogApiIT {
 						    {
 						      "slug": "el-arte-de-programar-en-java",
 						      "name": "El arte de programar en Java",
-						      "price": 39.50,
+						      "price": 159900.00,
 						      "category": { "slug": "libros", "name": "Libros" }
 						    }
 						  ],
