@@ -1,0 +1,74 @@
+<main class="page">
+  <h1 #title class="title" tabindex="-1">Catálogo</h1>
+
+  <app-product-filters
+    [text]="text()"
+    [category]="categorySlug()"
+    (searchSubmit)="search($event)"
+  />
+
+  @if (products.isLoading()) {
+    <div class="state">
+      <mat-spinner diameter="40" aria-label="Cargando productos" />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="state">
+      <p class="error" role="alert">{{ errorMessage() }}</p>
+      <button mat-stroked-button type="button" (click)="products.reload()">Reintentar</button>
+    </div>
+  } @else if (products.hasValue()) {
+    <ul class="grid">
+      @for (product of products.value().content; track product.id) {
+        <li>
+          <mat-card appearance="outlined" class="card">
+            <div class="media">
+              @if (product.imageUrl) {
+                <img [src]="product.imageUrl" alt="" loading="lazy" />
+              } @else {
+                <mat-icon fontSet="material-symbols-outlined">inventory_2</mat-icon>
+              }
+            </div>
+            <mat-card-content class="content">
+              <span class="category">{{ product.category.name }}</span>
+              <h2 class="name">
+                <a [routerLink]="['/products', product.slug]">{{ product.name }}</a>
+              </h2>
+              <span class="price">{{ product.price | price }}</span>
+            </mat-card-content>
+          </mat-card>
+        </li>
+      } @empty {
+        <li class="state empty">
+          @if (products.value().totalElements > 0) {
+            <p>No hay productos en esta página.</p>
+            <a
+              mat-stroked-button
+              [routerLink]="[]"
+              [queryParams]="{ page: null }"
+              queryParamsHandling="merge"
+              (click)="focusAfterNavigation($event, title)"
+              >Ir a la primera página</a
+            >
+          } @else if (hasFilter()) {
+            <p>No hay productos que coincidan con los filtros.</p>
+            <a
+              mat-stroked-button
+              routerLink="/products"
+              (click)="focusAfterNavigation($event, title)"
+              >Quitar filtros</a
+            >
+          } @else {
+            <p>Todavía no hay productos en el catálogo.</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <app-pager
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize"
+    [total]="total()"
+    (pageChange)="goToPage($event)"
+  />
+</main>

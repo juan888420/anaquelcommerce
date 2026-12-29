@@ -1,0 +1,56 @@
+<form class="search" role="search" (submit)="submit($event, searchBox.value)">
+  <input
+    #searchBox
+    class="search-box"
+    type="search"
+    aria-label="Buscar productos"
+    placeholder="Buscar productos"
+    autocomplete="off"
+    [maxLength]="maxLength"
+    [value]="text()"
+  />
+  <button mat-stroked-button type="submit">Buscar</button>
+</form>
+
+<nav aria-label="Categorías">
+  <ul class="categories">
+    <li>
+      <a
+        class="category"
+        [routerLink]="[]"
+        [queryParams]="{ category: null, page: null }"
+        queryParamsHandling="merge"
+        [attr.aria-current]="category() ? null : 'true'"
+        >Todas</a
+      >
+    </li>
+    @if (categories.hasValue()) {
+      @for (item of categories.value(); track item.id) {
+        <li>
+          <a
+            class="category"
+            [routerLink]="[]"
+            [queryParams]="{ category: item.slug, page: null }"
+            queryParamsHandling="merge"
+            [attr.aria-current]="item.slug === category() ? 'true' : null"
+            >{{ item.name }}</a
+          >
+        </li>
+      }
+    }
+  </ul>
+</nav>
+
+@if (categories.error()) {
+  <p class="categories-error">
+    No se pudieron cargar las categorías.
+    <button
+      mat-button
+      type="button"
+      aria-label="Reintentar la carga de categorías"
+      (click)="categories.reload()"
+    >
+      Reintentar
+    </button>
+  </p>
+}

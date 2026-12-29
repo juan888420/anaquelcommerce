@@ -10,9 +10,9 @@ Ciclo de trabajo y Definition of Done de cada fase: [development-workflow.md](de
 - **Listo cuando:** Angular llama al backend y muestra datos que vienen de PostgreSQL.
 
 ## Fase 1: Catálogo
-- Entidades `Product` y `Category` (JPA/Hibernate), migraciones Flyway.
-- API REST de lectura, pruebas con JUnit y Mockito.
-- Angular: lista, detalle, buscador y filtros.
+- [x] Entidades `Product` y `Category` (JPA/Hibernate), migraciones Flyway.
+- [x] API REST de lectura, pruebas con JUnit y Mockito.
+- [x] Angular: lista, detalle, buscador y filtros.
 - **Listo cuando:** navegas el catálogo y las pruebas pasan.
 
 ## Fase 2: Autenticación y roles

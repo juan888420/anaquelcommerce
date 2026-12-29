@@ -1,0 +1,115 @@
+.page {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.title {
+  margin: 0 0 24px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: var(--mat-sys-surface-container-high);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+
+.category {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.name {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+
+  a {
+    color: inherit;
+    outline: none;
+    text-decoration: none;
+
+    // Stretches the link over the card: all of it is clickable, but the link text is just the name.
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+}
+
+.price {
+  margin-top: auto;
+  padding-top: 8px;
+  font: var(--mat-sys-title-large);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 320px;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.empty {
+  grid-column: 1 / -1;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

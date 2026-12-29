@@ -1,0 +1,40 @@
+<main class="page">
+  <a mat-button routerLink="/products" class="back">
+    <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+    Volver al catálogo
+  </a>
+
+  @if (product.isLoading()) {
+    <div class="state">
+      <mat-spinner diameter="40" aria-label="Cargando producto" />
+    </div>
+  } @else if (notFound()) {
+    <div class="state">
+      <p role="alert">Este producto no existe.</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="state">
+      <p class="error" role="alert">{{ errorMessage() }}</p>
+      <button mat-stroked-button type="button" (click)="product.reload()">Reintentar</button>
+    </div>
+  } @else if (product.hasValue()) {
+    @let item = product.value();
+    <article class="product">
+      <div class="media">
+        @if (item.imageUrl) {
+          <img [src]="item.imageUrl" [alt]="item.name" />
+        } @else {
+          <mat-icon fontSet="material-symbols-outlined">inventory_2</mat-icon>
+        }
+      </div>
+      <div class="info">
+        <span class="category">{{ item.category.name }}</span>
+        <h1 class="name">{{ item.name }}</h1>
+        <span class="price">{{ item.price | price }}</span>
+        @if (item.description) {
+          <p class="description">{{ item.description }}</p>
+        }
+      </div>
+    </article>
+  }
+</main>

@@ -34,7 +34,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm start
 ```
 
-Abre http://localhost:4200: verás el estado del sistema con los datos de PostgreSQL.
+Abre http://localhost:4200: verás el catálogo de productos. El estado del sistema está en http://localhost:4200/health.
 
 Para parar PostgreSQL: `docker compose --env-file .env -f infra/docker-compose.yml down` (añade `-v` para borrar también los datos).
 
@@ -43,7 +43,8 @@ Para parar PostgreSQL: `docker compose --env-file .env -f infra/docker-compose.y
 - Toda la configuración local vive en `.env` (git-ignored). Docker Compose la lee con `--env-file`, y Spring Boot la importa automáticamente al arrancar desde `backend/` o desde la raíz.
 - Las variables de entorno del sistema tienen prioridad sobre `.env`.
 - Si falta `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` o `CORS_ALLOWED_ORIGINS`, el backend no arranca e indica cuál falta.
-- Perfil de Spring por defecto: `dev`.
+- Perfil de Spring por defecto: `dev`. Con él, el backend carga un catálogo de ejemplo al arrancar
+  (`backend/src/main/resources/db/seed/`). Para volver a los datos originales, borra el volumen (`down -v`) y arranca de nuevo.
 
 Detalles en [ADR 0002](docs/adr/0002-configuracion-y-perfiles.md).
 
@@ -61,7 +62,7 @@ npm run build                 # build de producción (dist/)
 
 ## Verificar la Fase 0
 
-Comprueba que los datos que muestra Angular vienen realmente de PostgreSQL:
+Comprueba en http://localhost:4200/health que los datos que muestra Angular vienen realmente de PostgreSQL:
 
 1. Los valores de la página coinciden con los de la BD:
    ```bash
