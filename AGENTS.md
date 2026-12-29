@@ -3,7 +3,7 @@
 E-commerce (tienda + panel de administración) y proyecto de aprendizaje: el objetivo
 es calidad profesional y que el autor entienda cada decisión técnica.
 
-**Fase actual:** Fase 1: Catálogo (ver [roadmap](docs/roadmap.md)).
+**Fase actual:** Fase 2: Autenticación y roles (ver [roadmap](docs/roadmap.md)).
 
 ## Rol del agente
 
