@@ -85,9 +85,6 @@ Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente
 - **`DataAccessException` siempre es `503`:** el handler trata cualquier excepción de acceso a datos como "base de
   datos no disponible", incluidas las que vienen de un error de programación (p. ej.
   `InvalidDataAccessApiUsageException`), que deberían ser `500`.
-- **BD caída en `catalog`: `500` en vez de `503`:** `@Transactional` pide la conexión antes de ejecutar la consulta
-  y falla con `CannotCreateTransactionException`, que no es una `DataAccessException`. El handler la trata como
-  error inesperado. `health` no usa transacción y sí responde `503`.
 - **Slug con `/` codificada:** Tomcat rechaza `%2F` en la ruta con un `400` propio, sin `ProblemDetail` ni cabeceras
   CORS. El navegador bloquea la respuesta y el frontend muestra "No se puede contactar con el servidor.".
 - **`shared.error` importa `catalog.ProductNotFoundException`:** el código transversal depende de un módulo.

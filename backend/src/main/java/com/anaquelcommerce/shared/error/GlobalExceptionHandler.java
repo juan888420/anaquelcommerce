@@ -2,9 +2,11 @@ package com.anaquelcommerce.shared.error;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.NestedRuntimeException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -28,8 +30,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return problem;
 	}
 
-	@ExceptionHandler(DataAccessException.class)
-	public ProblemDetail handleDataAccess(DataAccessException ex) {
+	// @Transactional methods ask for the connection before running any query, so a database that is down
+	// surfaces there as CannotCreateTransactionException, which is not a DataAccessException.
+	@ExceptionHandler({ DataAccessException.class, CannotCreateTransactionException.class })
+	public ProblemDetail handleDatabaseUnavailable(NestedRuntimeException ex) {
 		log.error("Database access failed", ex);
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
 				"The database is not reachable. Try again later.");

@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 import com.anaquelcommerce.shared.web.PageResponse;
 
@@ -143,6 +144,35 @@ class ProductControllerTest {
 						  "detail": "No product exists with slug 'missing'."
 						}
 						""");
+	}
+
+	// With the database down, @Transactional fails while opening the transaction, before any query runs.
+	@Test
+	void listReturnsServiceUnavailableWhenTransactionCannotBeOpened() {
+		when(catalogService.listProducts(any(), any(), anyInt(), anyInt()))
+				.thenThrow(new CannotCreateTransactionException("internal connection details"));
+
+		MvcTestResult result = mvc.get().uri("/api/products").exchange();
+
+		assertThat(result)
+				.hasStatus(HttpStatus.SERVICE_UNAVAILABLE)
+				.hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+				.bodyJson().extractingPath("$.title").isEqualTo("Database unavailable");
+		assertThat(result).bodyText().doesNotContain("internal connection details");
+	}
+
+	@Test
+	void listReturnsInternalServerErrorForUnexpectedFailures() {
+		when(catalogService.listProducts(any(), any(), anyInt(), anyInt()))
+				.thenThrow(new IllegalStateException("internal failure details"));
+
+		MvcTestResult result = mvc.get().uri("/api/products").exchange();
+
+		assertThat(result)
+				.hasStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+				.hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+				.bodyJson().extractingPath("$.detail").isEqualTo("An unexpected error occurred.");
+		assertThat(result).bodyText().doesNotContain("internal failure details");
 	}
 
 	private static PageResponse<ProductSummaryResponse> emptyPage() {
