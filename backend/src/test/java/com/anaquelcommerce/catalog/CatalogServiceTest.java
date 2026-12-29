@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -15,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -113,15 +113,16 @@ class CatalogServiceTest {
 	}
 
 	@Test
-	void listProductsTrimsFiltersAndLowercasesText() {
+	void listProductsTrimsFilters() {
 		when(productRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
 		catalogService.listProducts("  JaVa  ", " libros ", 0, 12);
 
 		verify(productRepository).findAll(specificationCaptor.capture(), any(Pageable.class));
-		CriteriaBuilder cb = mock(CriteriaBuilder.class);
+		HibernateCriteriaBuilder cb = mock(HibernateCriteriaBuilder.class);
 		toPredicate(specificationCaptor.getValue(), cb);
-		verify(cb, times(2)).like(any(), eq("%java%"), eq('\\'));
+		// PostgreSQL ignores case and accents, not the service: see ProductSpecificationsIT.
+		verify(cb).value("JaVa");
 		verify(cb).equal(any(), eq("libros"));
 	}
 

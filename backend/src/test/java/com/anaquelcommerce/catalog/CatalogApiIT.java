@@ -60,6 +60,14 @@ class CatalogApiIT {
 	}
 
 	@Test
+	void searchIgnoresAccents() {
+		assertThat(mvc.get().uri("/api/products?q=introduccion"))
+				.hasStatusOk()
+				.bodyJson().extractingPath("$.content[*].slug").asArray()
+				.containsExactly("introduccion-a-los-algoritmos");
+	}
+
+	@Test
 	void categoryFilterPaginatesTheSeedBooks() {
 		// exchange() performs the request once; asserting on the request builder would re-send it per assertion.
 		MvcTestResult result = mvc.get().uri("/api/products?category=libros&size=2").exchange();

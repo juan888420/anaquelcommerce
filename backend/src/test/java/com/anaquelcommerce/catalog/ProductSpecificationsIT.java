@@ -11,6 +11,8 @@ import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -68,6 +70,33 @@ class ProductSpecificationsIT {
 				.containsExactlyInAnyOrder("desk-it", "lamp-1-it", "lamp-2-it", "offer-it", "underscore-it");
 	}
 
+	// Accents are ignored on both sides: in the search text and in the stored name and description.
+	@ParameterizedTest
+	@CsvSource({
+			"cancion acustica zqit, accent-name-it",
+			"CANCIÓN ACÚSTICA ZQIT, accent-name-it",
+			"cancio\u0301n acu\u0301stica zqit, accent-name-it", // decomposed: letter plus combining accent
+			"muneca zqit, accent-description-it",
+			"muñeca zqit, accent-description-it",
+			"óak désk xyzit, desk-it" })
+	void textContainsIgnoresAccents(String text, String expectedSlug) {
+		Category category = categoryRepository.save(new Category("Category C", "cat-c-it"));
+		saveProduct("Canción acústica zqit", "accent-name-it", null, category);
+		saveProduct("Support", "accent-description-it", "Para la MUÑECA zqit", category);
+
+		List<Product> products = productRepository.findAll(ProductSpecifications.textContains(text));
+
+		assertThat(products).extracting(Product::getSlug).containsExactly(expectedSlug);
+	}
+
+	// unaccent turns the full-width percent sign into "%", which must not act as a wildcard.
+	@Test
+	void textContainsMatchesFullWidthPercentSignLiterally() {
+		List<Product> products = productRepository.findAll(ProductSpecifications.textContains("％"));
+
+		assertThat(products).extracting(Product::getSlug).contains("offer-it").doesNotContain("desk-it");
+	}
+
 	@Test
 	void textContainsMatchesPercentSignLiterally() {
 		List<Product> products = productRepository.findAll(ProductSpecifications.textContains("%"));
@@ -89,6 +118,16 @@ class ProductSpecificationsIT {
 		List<Product> products = productRepository.findAll(ProductSpecifications.textContains("o'brien"));
 
 		assertThat(products).extracting(Product::getSlug).containsExactly("quote-it");
+	}
+
+	@Test
+	void textContainsMatchesBackslashLiterally() {
+		saveProduct("Back\\slash zqit", "backslash-it", null,
+				categoryRepository.save(new Category("Category C", "cat-c-it")));
+
+		List<Product> products = productRepository.findAll(ProductSpecifications.textContains("k\\s"));
+
+		assertThat(products).extracting(Product::getSlug).containsExactly("backslash-it");
 	}
 
 	@Test

@@ -30,4 +30,4 @@ La Fase 1 publica los primeros endpoints de negocio (lectura del catálogo), que
 - Un parámetro inválido nunca produce un 500 ni se corrige en silencio. El `detail` del 400 es genérico (`"Validation failure"`); si el frontend necesita saber qué parámetro falló, habrá que personalizar `handleHandlerMethodValidationException`.
 - Cada nuevo listado debe declarar su orden con desempate y sus límites de `size`.
 - La paginación por offset se degrada con offsets muy grandes. Es irrelevante con el catálogo actual; si algún día importa, habrá que pasar a paginación por cursor (*keyset*).
-- La búsqueda de texto del catálogo usa `LIKE` sin distinguir mayúsculas, con los comodines escapados. **No ignora acentos:** `introduccion` no encuentra "Introducción". Resolverlo requiere la extensión `unaccent` y una migración, y queda como mejora futura.
+- La búsqueda de texto del catálogo no distingue mayúsculas ni acentos. Empezó con `LIKE`, que sí distinguía acentos; lo sustituye el [ADR 0009](0009-busqueda-sin-acentos.md).

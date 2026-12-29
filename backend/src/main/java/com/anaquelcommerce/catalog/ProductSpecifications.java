@@ -1,8 +1,10 @@
 package com.anaquelcommerce.catalog;
 
-import java.util.Locale;
-
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import org.springframework.data.jpa.domain.Specification;
+
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 
 /**
  * Composable filters for product queries. Each method returns one predicate; callers combine only
@@ -10,31 +12,30 @@ import org.springframework.data.jpa.domain.Specification;
  */
 final class ProductSpecifications {
 
-	private static final char LIKE_ESCAPE = '\\';
-
 	private ProductSpecifications() {
 	}
 
 	/**
-	 * Case-insensitive substring match on name or description. LIKE wildcards in {@code text} are
-	 * matched literally, so "%" does not match every product.
+	 * Substring match on name or description, ignoring case and accents (so "ñ" equals "n"). The text is
+	 * matched literally: there are no wildcards.
 	 */
 	static Specification<Product> textContains(String text) {
-		// Lowercased in Java and passed as a String so Hibernate binds it as a parameter
-		// (cb.literal would inline it into the SQL). Matches PostgreSQL lower() on a UTF-8 locale.
-		String pattern = "%" + escapeLikeWildcards(text.toLowerCase(Locale.ROOT)) + "%";
-		return (root, query, cb) -> cb.or(
-				cb.like(cb.lower(root.get("name")), pattern, LIKE_ESCAPE),
-				cb.like(cb.lower(root.get("description")), pattern, LIKE_ESCAPE));
+		return (root, query, cb) -> {
+			// value() binds the text as a SQL parameter; the standard cb.literal() would inline it into the SQL.
+			Expression<String> search = normalized(cb, ((HibernateCriteriaBuilder) cb).value(text));
+			return cb.or(
+					cb.greaterThan(cb.locate(normalized(cb, root.get("name")), search), 0),
+					cb.greaterThan(cb.locate(normalized(cb, root.get("description")), search), 0));
+		};
 	}
 
 	static Specification<Product> inCategory(String categorySlug) {
 		return (root, query, cb) -> cb.equal(root.get("category").get("slug"), categorySlug);
 	}
 
-	// The escape character itself goes first; otherwise the backslashes added below would be doubled.
-	private static String escapeLikeWildcards(String text) {
-		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+	// Both sides go through the same PostgreSQL functions, so they always follow the same rules.
+	private static Expression<String> normalized(CriteriaBuilder cb, Expression<String> value) {
+		return cb.lower(cb.function("unaccent", String.class, value));
 	}
 
 }

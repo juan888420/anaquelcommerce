@@ -38,7 +38,7 @@ Un único proceso y una única base de datos ([ADR 0001](adr/0001-monolito-modul
 | Módulo | Endpoint | Descripción |
 |---|---|---|
 | `health` | `GET /health` | Consulta PostgreSQL y devuelve nombre de la BD, versión, hora del servidor y hora de arranque de PostgreSQL. `503` si la BD no responde. |
-| `catalog` | `GET /api/products` | Lista paginada de productos (sin `description`), ordenada por nombre e id. Parámetros: `page` (desde 0, por defecto 0), `size` (1-50, por defecto 12), `q` (texto en nombre o descripción, máx. 100) y `category` (slug). Parámetro inválido: `400`. Sin resultados: `200` con `content: []`. |
+| `catalog` | `GET /api/products` | Lista paginada de productos (sin `description`), ordenada por nombre e id. Parámetros: `page` (desde 0, por defecto 0), `size` (1-50, por defecto 12), `q` (texto en nombre o descripción, sin distinguir mayúsculas ni acentos, máx. 100) y `category` (slug). Parámetro inválido: `400`. Sin resultados: `200` con `content: []`. |
 | `catalog` | `GET /api/products/{slug}` | Detalle de un producto con su categoría. `404` si el slug no existe. |
 | `catalog` | `GET /api/categories` | Todas las categorías ordenadas por nombre, sin paginar. |
 
@@ -47,7 +47,8 @@ Convenciones comunes de la API (prefijo `/api`, paginación, validación, orden,
 
 `CatalogService` es la entrada al módulo `catalog`: devuelve DTOs construidos dentro de una transacción de solo
 lectura. Los filtros opcionales son Specifications de Spring Data (`ProductSpecifications`), y las consultas de
-productos cargan la categoría con `@EntityGraph`: una página son 2 sentencias SQL (datos y recuento).
+productos cargan la categoría con `@EntityGraph`: una página son 2 sentencias SQL (datos y recuento). La búsqueda usa la
+extensión `unaccent` de PostgreSQL, activada por la migración V2 ([ADR 0009](adr/0009-busqueda-sin-acentos.md)).
 
 ### Errores
 
@@ -80,8 +81,6 @@ Comandos: [README](../README.md#tests).
 
 Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente:
 
-- **Búsqueda sin ignorar acentos:** `q=introduccion` no encuentra "Introducción". Requiere la extensión
-  `unaccent` de PostgreSQL y una migración ([ADR 0007](adr/0007-convenciones-de-la-api-rest.md)).
 - **`DataAccessException` siempre es `503`:** el handler trata cualquier excepción de acceso a datos como "base de
   datos no disponible", incluidas las que vienen de un error de programación (p. ej.
   `InvalidDataAccessApiUsageException`), que deberían ser `500`.
