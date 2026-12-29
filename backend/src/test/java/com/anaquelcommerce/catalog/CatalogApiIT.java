@@ -79,6 +79,17 @@ class CatalogApiIT {
 		assertThat(result).bodyJson().extractingPath("$.totalPages").isEqualTo(SEED_BOOK_COUNT / 2);
 	}
 
+	// The real total lets the client tell "nothing on this page" from "no results at all".
+	@Test
+	void pageOutOfRangeReturnsEmptyContentWithTheRealTotal() {
+		MvcTestResult result = mvc.get().uri("/api/products?category=libros&page=999").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().extractingPath("$.content").asArray().isEmpty();
+		assertThat(result).bodyJson().extractingPath("$.page").isEqualTo(999);
+		assertThat(result).bodyJson().extractingPath("$.totalElements").isEqualTo(SEED_BOOK_COUNT);
+	}
+
 	@Test
 	void detailReturnsDescriptionAndCategory() {
 		assertThat(mvc.get().uri("/api/products/el-arte-de-programar-en-java"))
