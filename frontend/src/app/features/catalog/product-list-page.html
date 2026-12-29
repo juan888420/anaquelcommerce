@@ -1,5 +1,11 @@
 <main class="page">
-  <h1 class="title">Catálogo</h1>
+  <h1 #title class="title" tabindex="-1">Catálogo</h1>
+
+  <app-product-filters
+    [text]="text()"
+    [category]="categorySlug()"
+    (searchSubmit)="search($event)"
+  />
 
   @if (products.isLoading()) {
     <div class="state">
@@ -33,9 +39,24 @@
         </li>
       } @empty {
         <li class="state empty">
-          @if (pageIndex() > 0) {
+          @if (products.value().totalElements > 0) {
             <p>No hay productos en esta página.</p>
-            <a mat-stroked-button routerLink="/products">Ir a la primera página</a>
+            <a
+              mat-stroked-button
+              [routerLink]="[]"
+              [queryParams]="{ page: null }"
+              queryParamsHandling="merge"
+              (click)="focusAfterNavigation($event, title)"
+              >Ir a la primera página</a
+            >
+          } @else if (hasFilter()) {
+            <p>No hay productos que coincidan con los filtros.</p>
+            <a
+              mat-stroked-button
+              routerLink="/products"
+              (click)="focusAfterNavigation($event, title)"
+              >Quitar filtros</a
+            >
           } @else {
             <p>Todavía no hay productos en el catálogo.</p>
           }

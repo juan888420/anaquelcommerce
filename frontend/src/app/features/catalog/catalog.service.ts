@@ -3,18 +3,27 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PageResponse } from '../../core/page-response';
-import { ProductDetail, ProductSummary } from './catalog.model';
+import { Category, ProductDetail, ProductFilter, ProductSummary } from './catalog.model';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
   private readonly productsUrl = `${environment.apiUrl}/api/products`;
+  private readonly categoriesUrl = `${environment.apiUrl}/api/categories`;
 
   /** `page` is zero-based, as in the API. */
-  listProducts(page: number, size: number): Observable<PageResponse<ProductSummary>> {
+  listProducts(
+    page: number,
+    size: number,
+    { text, category }: ProductFilter = {},
+  ): Observable<PageResponse<ProductSummary>> {
     return this.http.get<PageResponse<ProductSummary>>(this.productsUrl, {
-      params: { page, size },
+      params: { page, size, ...(text && { q: text }), ...(category && { category }) },
     });
+  }
+
+  listCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(this.categoriesUrl);
   }
 
   getProduct(slug: string): Observable<ProductDetail> {

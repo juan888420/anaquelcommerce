@@ -106,7 +106,7 @@ Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente
 
 | Ruta | Página | Datos |
 |---|---|---|
-| `/products?page=N` | `ProductListPage` | `GET /api/products`, 12 por página. `N` empieza en 1; un valor inválido equivale a 1. |
+| `/products?q=…&category=…&page=N` | `ProductListPage` | `GET /api/products`, 12 por página, y `GET /api/categories`. Los tres parámetros son opcionales. `N` empieza en 1; un valor inválido equivale a 1. `q` se recorta a 100 caracteres. Un parámetro repetido cuenta como ausente. |
 | `/products/:slug` | `ProductDetailPage` | `GET /api/products/{slug}` |
 | `/health` | `HealthPage` | `GET /health` |
 | `/` y cualquier otra | Redirige a `/products` | |
@@ -114,7 +114,12 @@ Comportamientos actuales que se aceptan por ahora y quedan como mejora pendiente
 **Flujo de datos del catálogo:** URL → `input()` de la página (lo enlaza el router) → `rxResource` → `CatalogService` →
 plantilla. Al cambiar la URL se cancela la petición pendiente y se lanza la nueva. `Pager` no conoce la URL: emite el
 índice pedido y la página navega. Cada página pinta sus estados: cargando, error, vacío (listado) o inexistente
-(detalle), y datos. Motivos y alternativas: [ADR 0008](adr/0008-carga-de-datos-y-navegacion-en-el-frontend.md).
+(detalle), y datos. El listado distingue tres vacíos: página fuera de rango, filtros sin coincidencias y catálogo vacío. Motivos y alternativas: [ADR 0008](adr/0008-carga-de-datos-y-navegacion-en-el-frontend.md).
+
+**Filtros del catálogo** (`ProductFilters`): la búsqueda se aplica al enviar el formulario, no al teclear, y cada
+categoría es un enlace con su propia URL. Buscar o cambiar de categoría conserva el otro filtro y elimina `page`;
+paginar conserva ambos. Al cambiar un filtro, el total anterior se borra hasta que llega el nuevo resultado. El
+componente carga las categorías por su cuenta: si fallan, la búsqueda y el listado siguen funcionando.
 
 ## Infraestructura local
 

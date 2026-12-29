@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PageResponse } from '../../core/page-response';
-import { ProductDetail, ProductSummary } from './catalog.model';
+import { Category, ProductDetail, ProductFilter, ProductSummary } from './catalog.model';
 import { CatalogService } from './catalog.service';
 
 const productsUrl = `${environment.apiUrl}/api/products`;
@@ -48,6 +48,30 @@ describe('CatalogService', () => {
     request.flush(response);
 
     expect(await result).toEqual(response);
+  });
+
+  it.each<{ filter: ProductFilter; query: string }>([
+    { filter: { text: 'java' }, query: '&q=java' },
+    { filter: { category: 'libros' }, query: '&category=libros' },
+    { filter: { text: 'java', category: 'libros' }, query: '&q=java&category=libros' },
+    { filter: { text: '', category: '' }, query: '' },
+    // Unencoded, "&" would start another parameter and the backend would read "+" as a space.
+    { filter: { text: 'c++ & sql' }, query: '&q=c%2B%2B%20%26%20sql' },
+  ])('requests the products that match $filter', ({ filter, query }) => {
+    service.listProducts(0, 12, filter).subscribe();
+
+    http.expectOne({ method: 'GET', url: `${productsUrl}?page=0&size=12${query}` });
+  });
+
+  it('requests the categories', async () => {
+    const categories: Category[] = [{ id: 3, name: 'Papelería', slug: 'papeleria' }];
+
+    const result = firstValueFrom(service.listCategories());
+    http
+      .expectOne({ method: 'GET', url: `${environment.apiUrl}/api/categories` })
+      .flush(categories);
+
+    expect(await result).toEqual(categories);
   });
 
   it('requests a product by its slug', async () => {
